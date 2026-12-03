@@ -104,9 +104,9 @@ class Trackers(object):
             self.old += 1
 
     def updateAge(self, age, age_max, age_state):
-        if age < age_max // 3:
+        if age < age_max // 4:
             new_state = 1
-        elif age <= age_max // 3 * 2:
+        elif age <= age_max // 4 * 3:
             new_state = 2
         else:
             new_state = 3
