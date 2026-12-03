@@ -13,8 +13,7 @@ food to sustain themselves.
 - **Reproduction**: When creatures find a suitable partner and conditions are 
 met, they reproduce, passing on traits to the next generation. 
 - **Mutation**: During reproduction, random mutations occur, influencing the 
-behavior, appearance, or survival chances of the offspring. (Additions: more 
-mutateable traits)
+behavior, appearance, or survival chances of the offspring. 
 - **Energy-based Life Cycle**: Creatures must maintain their energy by finding 
 food or they risk death due to starvation.
 - **Gender Representation**: Creatures can have different genders, influencing 
@@ -29,5 +28,13 @@ handling creature behavior, the environment, and the evolutionary processes.
   live, reproduce, and die.
   - **Pygame Integration**: Uses Pygame to visualize the simulation, rendering 
   creatures, food, and environmental interactions.
-  (Additions: Trackers class, to visualise data such as amount of creatures,
-  number of deaths and cause of death.)
+
+## Arwyn Bethel's additions
+- **Improvement of mutation system**: Stats split by base stat (mutateable) and 
+stat (situational) to allow inheritance and mutation to work without being 
+overridden.
+- **Age + lifespan**: Random maximum lifespans per creature, life stages (baby, 
+adult + elderly).
+- **Data tracking**: Tracking class for number of creatures alive, amount of 
+each life stage, number of deaths and number per cause of death.
+- **Quality of life**: Reset button, data displayed on screen. 
