@@ -59,8 +59,11 @@ import math
 pygame.init()
 
 SCREEN_WIDTH, SCREEN_HEIGHT = 1000, 750
+WINDOW_W, WINDOW_H = 1280, 720
+SIM_X = (WINDOW_W - SCREEN_WIDTH) // 2
+SIM_Y = (WINDOW_H - SCREEN_HEIGHT) // 2
+screen = pygame.display.set_mode((WINDOW_W, WINDOW_H), pygame.FULLSCREEN | pygame.SCALED)
 virtual_screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
-real_screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.FULLSCREEN | pygame.SCALED)
 
 # TODO colour variation with breeding
 BLACK = (0, 0, 0)
@@ -72,8 +75,8 @@ GREEN = (0, 255, 0) # for food
 # screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Evo sim")
 clock = pygame.time.Clock()
-font = pygame.font.Font("freesansbold.ttf", 20)
-reset_button = pygame.Rect(10, 80, 80, 30)
+font = pygame.font.Font("freesansbold.ttf", 15)
+reset_button = pygame.Rect(20, 20, 75, 30)
 
 REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
@@ -291,25 +294,40 @@ while running:
         if event.type == MOUSEBUTTONDOWN and event.button == 1:
             if reset_button.collidepoint(event.pos):
                 ecosystem = Ecosystem()
-                resetCounts()
 
     ecosystem.manage()
 
-    real_screen.fill(WHITE)
+    virtual_screen.fill(WHITE)
 
     for creature in ecosystem.creatures:
-        creature.draw(real_screen)
+        creature.draw(virtual_screen)
     for food in ecosystem.foods:
-        food.draw(real_screen)
+        food.draw(virtual_screen)
 
-    text_deaths = font.render( "Died: " + str(ecosystem.trackers.deaths) + "   Starvation: " + str(ecosystem.trackers.starve) + "   Old age: " + str(ecosystem.trackers.old), True, BLACK)
-    text_lives = font.render("Creatures: " + str(len(ecosystem.creatures)) + "   Babies: " + str(ecosystem.trackers.baby) + "   Adults: " + str(ecosystem.trackers.adult) + "   Elderly: " + str(ecosystem.trackers.elderly), True, BLACK)
-    real_screen.blit(text_lives, (10, 10))
-    real_screen.blit(text_deaths, (10, 30))
+    screen.fill((30, 30, 30))
+    screen.blit(virtual_screen, (SIM_X, SIM_Y))
 
-    pygame.draw.rect(real_screen, (200, 200, 200), reset_button)
+    stats = [
+        "Creatures: " + str(len(ecosystem.creatures)),
+        "Babies: " + str(ecosystem.trackers.baby),
+        "Adults: " + str(ecosystem.trackers.adult),
+        "Elderly: " + str(ecosystem.trackers.elderly),
+        "",
+        "Died: " + str(ecosystem.trackers.deaths),
+        "Starvation: " + str(ecosystem.trackers.starve),
+        "Old age: " + str(ecosystem.trackers.old),
+    ]
+    y = 20
+
+    right_x = SIM_X + SCREEN_WIDTH + 20
+    for line in stats:
+        text = font.render(line, True, WHITE)
+        screen.blit(text, (right_x, y))
+        y += font.get_linesize()
+
+    pygame.draw.rect(screen, (200, 200, 200), reset_button)
     label = font.render("Reset", True, BLACK)
-    real_screen.blit(label, (reset_button.x + 12, reset_button.y + 6))
+    screen.blit(label, (reset_button.x + 16, reset_button.y + 8))
 
     pygame.display.flip()
     clock.tick(30)
