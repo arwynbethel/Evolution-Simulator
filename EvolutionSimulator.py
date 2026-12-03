@@ -89,34 +89,43 @@ class Trackers(object):
         self.adult = 0
         self.elderly = 0
 
-    def updateStarve(self):
+    def updateDeathTrackers(self, age_state, cause_of_death):
         self.deaths += 1
-        self.starve += 1
+        if age_state == 1:
+            self.baby -= 1
+        elif age_state == 2:
+            self.adult -= 1
+        elif age_state == 3:
+            self.elderly -= 1
+        if cause_of_death == "hunger":
+            self.starve += 1
+        elif cause_of_death == "old":
+            self.old += 1
 
-    def updateOld(self):
-        self.deaths += 1
-        self.old += 1
-        self.elderly -= 1
+    def updateAge(self, age, age_max, age_state):
+        if age < age_max // 3:
+            new_state = 1
+        elif age <= age_max // 3 * 2:
+            new_state = 2
+        else:
+            new_state = 3
+            
+        if new_state != age_state:
+            if age_state == 1:
+                self.baby -=1
+            elif age_state == 2:
+                self.adult -= 1
+            else:
+                self.elderly -= 1 
 
-    def updateBaby(self):
-        self.baby += 1
+            if new_state == 1:
+                self.baby += 1
+            elif new_state == 2:
+                self.adult += 1
+            else:
+                self.elderly += 1
 
-    def updateAdult(self):
-        self.baby -= 1
-        self.adult += 1
-
-    def updateElderly(self):
-        self.adult -= 1
-        self.elderly += 1
-
-    def removeBaby(self):
-        self.baby -= 1
-
-    def removeAdult(self):
-        self.adult -= 1
-
-    def removeElderly(self):
-        self.elderly -= 1
+        return new_state
 
 class Creature:
     def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
@@ -132,6 +141,7 @@ class Creature:
         self.age = 0
         self.age_max = random.randint(300, 1800)
         self.age_state = 1
+        self.prev_age_state = 1
         self.angle = random.uniform(0, 2 * math.pi)
 
     def update(self):
@@ -141,29 +151,13 @@ class Creature:
             self.reproduction_cooldown -= 1
         self.energy -= 0.5 + 0.1 * self.speed
         if self.energy <= ENERGY_THRESHOLD_FOR_DEATH:
-            if self.age_state == 1:
-                self.ecosystem.trackers.removeBaby()
-            elif self.age_state == 2:
-                self.ecosystem.trackers.removeAdult()
-            else:
-                self.ecosystem.trackers.removeElderly()
-            self.ecosystem.trackers.updateStarve()
-            self.die()
+            self.die(self.age_state, "hunger")
             return
-        prev_age_state = self.age_state
         self.age += 1
-        if self.age >= self.age_max // 3 and self.age <= self.age_max // 3 * 2:
-            self.age_state = 2
-            if prev_age_state != self.age_state:
-                self.ecosystem.trackers.updateAdult()
-        elif self.age >= self.age_max // 3 * 2:
-            self.age_state = 3
-            if prev_age_state != self.age_state:
-                self.ecosystem.trackers.updateElderly()
-            if self.age >= self.age_max:
-                self.ecosystem.trackers.updateOld()
-                self.die()
-                return
+        self.age_state = self.ecosystem.trackers.updateAge(self.age, self.age_max, self.age_state)
+        if self.age >= self.age_max:
+            self.die(self.age_state, "old")
+            return
 
     def adjust_speed_based_on_hunger(self):
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
@@ -207,7 +201,7 @@ class Creature:
             new_creature = Creature(self.ecosystem, new_energy, new_position, generation=self.generation + 1)
             new_creature.base_speed = new_speed
             self.ecosystem.creatures.append(new_creature)
-            self.ecosystem.trackers.updateBaby()
+            self.ecosystem.trackers.baby += 1
 
     def moveRandomly(self):
         self.angle += random.uniform(-0.3, 0.3)
@@ -234,7 +228,8 @@ class Creature:
         self.energy += food.energyContent
         self.hunger = max(0, self.hunger - 50)
 
-    def die(self):
+    def die(self, age_state, cause_of_death):
+        ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.creatures:
             self.ecosystem.creatures.remove(self)
 
