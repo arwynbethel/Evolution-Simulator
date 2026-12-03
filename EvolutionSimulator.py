@@ -183,6 +183,9 @@ class Creature:
             self.ecosystem.foods.remove(food_target)
 
     def reproduce(self, other_creature):
+        if self.age_state == 1:
+            return
+        
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
             return
 
