@@ -3,6 +3,8 @@ import random
 from pygame.locals import *
 import math
 
+# TODO: THE BIG ONE. Implement mesa
+
 # TODO: Creature class:
 #       Make impossible for babies to reproduce
 #       Reduce elderly chance to reproduce + longer cooldown
@@ -23,7 +25,8 @@ import math
 #       more constant to variable conversions in functions to allow easy value 
 #       changes at top of file
 #       average stats tracking and display on screen
-#       more screen
+#       more screen + tie plant spawning to screen size (ish depending on how 
+#       virtual resolution goes)
 #       add more granular data display eg death type + age combo
 
 # TODO: New classes:
