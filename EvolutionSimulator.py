@@ -3,6 +3,29 @@ import random
 from pygame.locals import *
 import math
 
+# If function setting variable to zero for reproduction if under certain age and 
+# then old age applies a o.5 multiplier to reproduction and 1.25 to energy. tie 
+# these to creature size. 
+# related stats, 0.5 to speed or 0.75. Need a check to make sure it doesn't loop.
+# speed button. change clock speed variable.
+# Type of death tracker: a line in the checks triggering die() to add to counter 
+# variables. 
+# Predator class. modify eating related defs to trigger die on the creature. 
+# Examine hunger maths to calculate slower hunger deterioration for predator. 
+# Different ages offer different hunger points.  
+# different male and female reproductive cooldowns. 
+# average stats + display on screen
+# buttons or boxes to change simulation settings. might need reset to take 
+# effect. prefereably not though.
+# add swimming ability maybe as a negative multiplier to energy drain. mutations 
+# may turn the multiplier positive as long as energy still drains. plankton 
+# class to incentivise going in water. swim ability reversed as land tolerance 
+# weighted by increasing water tolerance to increase chance over generations for 
+# spontaneous mutation. Possibly some other spontaneous mutation, visual to show 
+# spread without overcomplicating behaviour at this point. 
+# tying plant spawns to proximity to water to create areas of competition and 
+# draw in predators.  
+
 pygame.init()
 
 SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
