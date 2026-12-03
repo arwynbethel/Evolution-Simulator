@@ -32,6 +32,7 @@ import math
 # hibernation would be good. a temperature stat simply for creating triggers for 
 # the behaviour to be possible and end. maybe mutations around that to establish 
 # naturally it's season. 
+# add more granular data display eg death type + age combo
 
 pygame.init()
 
@@ -53,18 +54,6 @@ REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 MAX_FOOD_COUNT = 100
-
-baby_count = 0
-adult_count = 0
-old_count = 0 # TODO intergrate into reset
-
-def resetCounts():
-    global baby_count
-    baby_count = 0
-    global adult_count
-    adult_count = 0
-    global old_count
-    old_count = 0
 
 class Trackers(object):
     def __init__(self):
@@ -142,13 +131,14 @@ class Creature:
             self.age_state = 2
             if prev_age_state != self.age_state:
                 self.ecosystem.trackers.updateAdult()
-        else:
+        elif self.age >= self.age_max // 3 * 2:
             self.age_state = 3
             if prev_age_state != self.age_state:
                 self.ecosystem.trackers.updateElderly()
             if self.age >= self.age_max:
                 self.ecosystem.trackers.updateOld()
                 self.die()
+                return
 
     def adjust_speed_based_on_hunger(self):
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
