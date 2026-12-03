@@ -54,9 +54,14 @@ import math
 #       mutateable temperature thresholds that reduces energy drain while plant 
 #       grow rate is reduced by tied to temperature thresholds. 
 
+# TODO: Increase performance
+
 pygame.init()
 
-SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
+SCREEN_WIDTH, SCREEN_HEIGHT = 1000, 750
+virtual_screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
+real_screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.FULLSCREEN | pygame.SCALED)
+
 # TODO colour variation with breeding
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
@@ -64,7 +69,7 @@ BLUE = (0, 0, 255) # for male creatures
 PINK = (255, 105, 180) # for female creatures
 GREEN = (0, 255, 0) # for food
 
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+# screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Evo sim")
 clock = pygame.time.Clock()
 font = pygame.font.Font("freesansbold.ttf", 20)
@@ -282,6 +287,8 @@ while running:
     for event in pygame.event.get():
         if event.type == QUIT:
             running = False
+        if event.type == KEYDOWN and event.key == K_ESCAPE:
+            running = False
         if event.type == MOUSEBUTTONDOWN and event.button == 1:
             if reset_button.collidepoint(event.pos):
                 ecosystem = Ecosystem()
@@ -289,18 +296,21 @@ while running:
 
     ecosystem.manage()
 
-    screen.fill(WHITE)
+    real_screen.fill(WHITE)
+
     for creature in ecosystem.creatures:
-        creature.draw(screen)
+        creature.draw(real_screen)
     for food in ecosystem.foods:
-        food.draw(screen)
+        food.draw(real_screen)
+
     text_deaths = font.render( "Died: " + str(ecosystem.trackers.deaths) + "   Starvation: " + str(ecosystem.trackers.starve) + "   Old age: " + str(ecosystem.trackers.old), True, BLACK)
     text_lives = font.render("Creatures: " + str(len(ecosystem.creatures)) + "   Babies: " + str(ecosystem.trackers.baby) + "   Adults: " + str(ecosystem.trackers.adult) + "   Elderly: " + str(ecosystem.trackers.elderly), True, BLACK)
-    screen.blit(text_lives, (10, 10))
-    screen.blit(text_deaths, (10, 30))
-    pygame.draw.rect(screen, (200, 200, 200), reset_button)
+    real_screen.blit(text_lives, (10, 10))
+    real_screen.blit(text_deaths, (10, 30))
+
+    pygame.draw.rect(real_screen, (200, 200, 200), reset_button)
     label = font.render("Reset", True, BLACK)
-    screen.blit(label, (reset_button.x + 12, reset_button.y + 6))
+    real_screen.blit(label, (reset_button.x + 12, reset_button.y + 6))
 
     pygame.display.flip()
     clock.tick(30)
