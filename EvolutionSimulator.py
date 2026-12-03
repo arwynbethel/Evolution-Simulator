@@ -12,7 +12,7 @@ import math
 # variables. 
 # Predator class. modify eating related defs to trigger die on the creature. 
 # Examine hunger maths to calculate slower hunger deterioration for predator. 
-# Different ages offer different hunger points.  
+# Different ages offer different hunger points. baby fast need lots of food
 # different male and female reproductive cooldowns. 
 # average stats + display on screen
 # buttons or boxes to change simulation settings. might need reset to take 
@@ -135,13 +135,10 @@ class Creature:
                 self.ecosystem.trackers.removeElderly()
             self.ecosystem.trackers.updateStarve()
             self.die()
+            return
         prev_age_state = self.age_state
         self.age += 1
-        if self.age <= self.age_max // 3:
-            self.age_state = 1
-            if prev_age_state != self.age_state:
-                self.ecosystem.trackers.updateBaby()
-        elif self.age >= self.age_max // 3 and self.age <= self.age_max // 3 * 2:
+        if self.age >= self.age_max // 3 and self.age <= self.age_max // 3 * 2:
             self.age_state = 2
             if prev_age_state != self.age_state:
                 self.ecosystem.trackers.updateAdult()
@@ -179,7 +176,7 @@ class Creature:
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
             return
 
-        self.reproduction_cooldown = REPRODUCTION_COOLDOWN
+        self.reproduction_cooldown = REPRODUCTION_COOLDOWN #HOW TO USE CONSTANT AS VARIABLE USE THIS METHOD FOR INITIAL BABY COUNT AND POPULATION
         other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN 
 
         offspring_count = random.randint(1, 3)
@@ -195,6 +192,7 @@ class Creature:
             new_creature = Creature(self.ecosystem, new_energy, new_position, generation=self.generation + 1)
             new_creature.base_speed = new_speed
             self.ecosystem.creatures.append(new_creature)
+            self.ecosystem.trackers.updateBaby()
 
     def moveRandomly(self):
         self.angle += random.uniform(-0.3, 0.3)
