@@ -3,36 +3,53 @@ import random
 from pygame.locals import *
 import math
 
-# If function setting variable to zero for reproduction if under certain age and 
-# then old age applies a o.5 multiplier to reproduction and 1.25 to energy. tie 
-# these to creature size. 
-# related stats, 0.5 to speed or 0.75. Need a check to make sure it doesn't loop.
-# speed button. change clock speed variable.
-# Type of death tracker: a line in the checks triggering die() to add to counter 
-# variables. 
-# Predator class. modify eating related defs to trigger die on the creature. 
-# Examine hunger maths to calculate slower hunger deterioration for predator. 
-# Different ages offer different hunger points. baby fast need lots of food
-# different male and female reproductive cooldowns. 
-# average stats + display on screen
-# buttons or boxes to change simulation settings. might need reset to take 
-# effect. prefereably not though.
-# add swimming ability maybe as a negative multiplier to energy drain. mutations 
-# may turn the multiplier positive as long as energy still drains. plankton 
-# class to incentivise going in water. swim ability reversed as land tolerance 
-# weighted by increasing water tolerance to increase chance over generations for 
-# spontaneous mutation. Possibly some other spontaneous mutation, visual to show 
-# spread without overcomplicating behaviour at this point. 
-# tying plant spawns to proximity to water to create areas of competition and 
-# draw in predators. 
-# larger screen and smaller drawing to give space for other terrain areas with 
-# multipliers.
-# seasons system, multipliers based off fps counting like the age counter. will 
-# need to implement other conditional behaviours instead of just fuck and eat. 
-# hibernation would be good. a temperature stat simply for creating triggers for 
-# the behaviour to be possible and end. maybe mutations around that to establish 
-# naturally it's season. 
-# add more granular data display eg death type + age combo
+# TODO: Creature class:
+#       Make impossible for babies to reproduce
+#       Reduce elderly chance to reproduce + longer cooldown
+#       Increase energy for babies and decrease for elderly
+#       same for speed
+#       babies increased hunger deterioration and lower threshold for death
+#       elderly slower hunger deterioration and lower threshold for death
+#       introduce size value and tie to age
+#       possibly add a miltiplier for size tied to eating and speed
+#       different reproduction cooldown for sexes
+#       buttons or boxes to change variables in game
+#       risk of pre-programmed spontaneous mutation events which may be mutated 
+#       further once unlocked. start with visual only to track spread.
+
+# TODO: Controls and visuals:
+#       speed button. change clock speed variable.
+#       pause button
+#       more constant to variable conversions in functions to allow easy value 
+#       changes at top of file
+#       average stats tracking and display on screen
+#       more screen
+#       add more granular data display eg death type + age combo
+
+# TODO: New classes:
+#       Predator class 
+#       modify eating related defs to trigger die on the creature eaten and add 
+#       to death tracking and death type tracking 
+#       Examine hunger maths to calculate slower hunger deterioration for 
+#       predator. 
+
+# TODO: Environment:
+#       water terain
+#       swimming ability: negative multiplier on speed (not base speed) and 
+#       energy drain.
+#       some sort of tracking time in water vs time on land to affect swimming 
+#       ability variable. Seperate multiplier for walking ability depending on 
+#       water time hitting a threshold. This one also tied to reproduction 
+#       mutation to give a head start one way or the other.
+#       plankton class for water food. plentiful but not filling, inscentivising 
+#       fast + lower energy drain inscentivising primarily water based living
+#       vary plant spawning by terrain, closer to water = faster to incentivise 
+#       competition and draw in predators
+#       other terrains + associated multipliers and mutations
+#       season system tied to fps counting like age counter. Will need other 
+#       behaviours to make worthwhile, maybe hibernation chance tied to 
+#       mutateable temperature thresholds that reduces energy drain while plant 
+#       grow rate is reduced by tied to temperature thresholds. 
 
 pygame.init()
 
