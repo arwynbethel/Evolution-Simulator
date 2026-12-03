@@ -79,13 +79,14 @@ REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 MAX_FOOD_COUNT = 100
+STARTING_NUMBER = 15
 
 class Trackers(object):
     def __init__(self):
         self.deaths = 0
         self.starve = 0
         self.old = 0
-        self.baby = 10
+        self.baby = STARTING_NUMBER
         self.adult = 0
         self.elderly = 0
 
@@ -252,7 +253,7 @@ class Food:
 class Ecosystem:
     def __init__(self):
         self.trackers = Trackers()
-        self.creatures = [Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT))) for _ in range(10)]
+        self.creatures = [Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT))) for _ in range(STARTING_NUMBER)]
         self.foods = []
         for _ in range(50):
             self.add_food()
