@@ -1,67 +1,76 @@
-# Author: Emma Hoffmann
-# Description: Evolution simulator with creatures that move, find food, reproduce, mutate, and die. Using Python and Pygame.
-
 import pygame
 import random
 from pygame.locals import *
+import math
 
 pygame.init()
 
 SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
+# TODO colour variation with breeding
+BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
-BLUE = (0, 0, 255)  # For male creatures
-PINK = (255, 105, 180)  # For female creatures
-GREEN = (0, 255, 0)  # For food
+BLUE = (0, 0, 255) # for male creatures
+PINK = (255, 105, 180) # for female creatures
+GREEN = (0, 255, 0) # for food
 
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption('Evolution Simulator')
+pygame.display.set_caption("Evo sim")
 clock = pygame.time.Clock()
+font = pygame.font.Font("freesansbold.ttf", 20)
+reset_button = pygame.Rect(10, 40, 80, 30)
 
 REPRODUCTION_DISTANCE_THRESHOLD = 10
-ENERGY_THRESHOLD_FOR_DEATH = -300
-REPRODUCTION_COOLDOWN = 275
+ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
+REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
+MAX_FOOD_COUNT = 100
+
+die_count = 0 # TODO intergrate into reset
 
 class Creature:
-    # Represents a creature in the ecosystem
-    def __init__(self, ecosystem, energy, position, gender=None, generation=0):
+    def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
         self.ecosystem = ecosystem
         self.energy = energy
         self.position = position
-        self.gender = gender if gender else random.choice(['male', 'female'])
+        self.gender = gender if gender else random.choice(["male", "female"])
         self.generation = generation
         self.hunger = 0
+        self.base_speed = 1
         self.speed = 1
         self.reproduction_cooldown = 0
+        self.age = 0
+        self.age_max = random.randint(300, 1800)
+        self.angle = random.uniform(0, 2 * math.pi)
 
     def update(self):
-        # Update creature state: increase hunger, decrease energy over time, and check for death condition
         self.hunger += 1
-        self.adjust_speed_based_on_hunger()
+        self.adjust_speed_based_on_hunger() 
         if self.reproduction_cooldown > 0:
             self.reproduction_cooldown -= 1
-        self.energy -= 0.5
+        self.energy -= 0.5 + 0.1 * self.speed
         if self.energy <= ENERGY_THRESHOLD_FOR_DEATH:
+            self.die()
+        self.age += 1
+        if self.age >= self.age_max:
             self.die()
 
     def adjust_speed_based_on_hunger(self):
-        self.speed = min(5, 1 + self.hunger / 100)
+        self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
 
     def seekFood(self, foods):
-        # Creatures prioritize finding food: if sufficiently hungry and no reproduction cooldown, they seek partners for reproduction
         if not foods:
             self.moveRandomly()
             return
-        
+
         if self.hunger >= 50 and self.reproduction_cooldown <= 0:
-            potential_partners = [c for c in self.ecosystem.creatures if c.gender != self.gender and c.reproduction_cooldown <= 0]
+            potential_partners = [c for c in self.ecosystem.creatures if c.gender != self.gender and c.reproduction_cooldown <=0]
             if potential_partners:
                 partner = min(potential_partners, key=lambda c: self.distance_to(c.position))
                 if self.distance_to(partner.position) <= REPRODUCTION_DISTANCE_THRESHOLD:
                     self.reproduce(partner)
                     return
 
-        food_target = min(foods, key=lambda x: self.distance_to(x.position))
-        self.moveTowards(food_target.position)
+        food_target = min(foods, key=lambda x: self.distance_to(x.center))
+        self.moveTowards(food_target.center)
         if food_target.isOverlapping(self.position):
             self.eat_food(food_target)
             self.ecosystem.foods.remove(food_target)
@@ -71,27 +80,32 @@ class Creature:
             return
 
         self.reproduction_cooldown = REPRODUCTION_COOLDOWN
-        other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN
+        other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN 
 
         offspring_count = random.randint(1, 3)
         for _ in range(offspring_count):
             new_position = ((self.position[0] + other_creature.position[0]) // 2, (self.position[1] + other_creature.position[1]) // 2)
             new_energy = max(10, int((self.energy + other_creature.energy) / 4 * random.uniform(0.9, 1.1)))
-            
-            # Speed mutation for offspring: 50% chance offspring speed will vary +/- 40% of average of parents' speeds
-            base_speed = (self.speed + other_creature.speed) / 2
+
+            base_speed = (self.base_speed + other_creature.base_speed) / 2
             mutation_chance = 0.5
             speed_mutation_factor = random.uniform(0.8, 1.2)
             new_speed = base_speed * speed_mutation_factor if random.random() < mutation_chance else base_speed
 
             new_creature = Creature(self.ecosystem, new_energy, new_position, generation=self.generation + 1)
-            new_creature.speed = new_speed
+            new_creature.base_speed = new_speed
             self.ecosystem.creatures.append(new_creature)
 
     def moveRandomly(self):
-        # Allows the creature to move randomly if no food or partners are nearby, simulating searching behavior
-        self.position = (max(0, min(SCREEN_WIDTH, self.position[0] + random.randint(-10, 10))),
-                         max(0, min(SCREEN_HEIGHT, self.position[1] + random.randint(-10, 10))))
+        self.angle += random.uniform(-0.3, 0.3)
+        new_x = self.position[0] + math.cos(self.angle) * self.speed
+        new_y = self.position[1] + math.sin(self.angle) * self.speed
+        if new_x < 0 or new_x > SCREEN_WIDTH:
+            self.angle = math.pi - self.angle
+        if new_y < 0 or new_y > SCREEN_HEIGHT:
+            self.angle = -self.angle
+        self.position = (max(0, min(SCREEN_WIDTH, new_x)),
+                         max(0, min(SCREEN_HEIGHT, new_y)))
 
     def moveTowards(self, target_position):
         dx, dy = target_position[0] - self.position[0], target_position[1] - self.position[1]
@@ -104,21 +118,24 @@ class Creature:
         return ((self.position[0] - position[0]) ** 2 + (self.position[1] - position[1]) ** 2) ** 0.5
 
     def eat_food(self, food):
-        # Simulates the creature eating food, which increases its energy and reduces hunger
         self.energy += food.energyContent
         self.hunger = max(0, self.hunger - 50)
 
     def die(self):
-        self.ecosystem.creatures.remove(self)
+        global die_count
+        if self in self.ecosystem.creatures:
+            self.ecosystem.creatures.remove(self)
+        die_count += 1
 
     def draw(self, screen):
-        color = BLUE if self.gender == 'male' else PINK 
+        color = BLUE if self.gender == "male" else PINK
         pygame.draw.circle(screen, color, self.position, 10)
 
 class Food:
     def __init__(self, energyContent, position):
         self.energyContent = energyContent
         self.position = position
+        self.center = (position[0] + 5, position[1] + 5)
 
     def isOverlapping(self, position):
         return abs(self.position[0] - position[0]) < 10 and abs(self.position[1] - position[1]) < 10
@@ -127,21 +144,28 @@ class Food:
         pygame.draw.rect(screen, GREEN, (*self.position, 10, 10))
 
 class Ecosystem:
-    # Manages the entire ecosystem, including spawning food and handling creature actions each cycle
     def __init__(self):
         self.creatures = [Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT))) for _ in range(10)]
         self.foods = []
+        for _ in range(50):
+            self.add_food()
+
+    def add_food(self):
+        x, y = random.randint(0, SCREEN_WIDTH - 10), random.randint(0, SCREEN_HEIGHT - 10)
+        self.foods.append(Food(random.randint(3, 7), (x, y)))
 
     def spawn_food(self):
-        max_food_count = 50
-        while len(self.foods) < max_food_count:
-            x, y = random.randint(0, SCREEN_WIDTH - 10), random.randint(0, SCREEN_HEIGHT - 10)
-            self.foods.append(Food(random.randint(3, 7), (x, y)))
+        max_food_count = MAX_FOOD_COUNT
+        if len(self.foods) < max_food_count and random.random() < 0.1:
+            self.add_food()
 
     def manage(self):
-        for creature in self.creatures:
+        for creature in self.creatures[:]:
+            if creature not in self.creatures:
+                continue
             creature.update()
-            creature.seekFood(self.foods)
+            if creature in self.creatures:
+                creature.seekFood(self.foods)
         self.spawn_food()
 
 ecosystem = Ecosystem()
@@ -151,6 +175,9 @@ while running:
     for event in pygame.event.get():
         if event.type == QUIT:
             running = False
+        if event.type == MOUSEBUTTONDOWN and event.button == 1:
+            if reset_button.collidepoint(event.pos):
+                ecosystem = Ecosystem()
 
     ecosystem.manage()
 
@@ -159,6 +186,11 @@ while running:
         creature.draw(screen)
     for food in ecosystem.foods:
         food.draw(screen)
+    text = font.render("Creatures: " + str(len(ecosystem.creatures)) + "          Died: " + str(die_count), True, BLACK)
+    screen.blit(text, (10, 10))
+    pygame.draw.rect(screen, (200, 200, 200), reset_button)
+    label = font.render("Reset", True, BLACK)
+    screen.blit(label, (reset_button.x + 10, reset_button.y + 3))
 
     pygame.display.flip()
     clock.tick(30)
