@@ -235,7 +235,7 @@ while running:
     screen.blit(text, (10, 10))
     pygame.draw.rect(screen, (200, 200, 200), reset_button)
     label = font.render("Reset", True, BLACK)
-    screen.blit(label, (reset_button.x + 10, reset_button.y + 3))
+    screen.blit(label, (reset_button.x + 12, reset_button.y + 6))
 
     pygame.display.flip()
     clock.tick(30)
