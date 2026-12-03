@@ -24,7 +24,14 @@ import math
 # spontaneous mutation. Possibly some other spontaneous mutation, visual to show 
 # spread without overcomplicating behaviour at this point. 
 # tying plant spawns to proximity to water to create areas of competition and 
-# draw in predators.  
+# draw in predators. 
+# larger screen and smaller drawing to give space for other terrain areas with 
+# multipliers.
+# seasons system, multipliers based off fps counting like the age counter. will 
+# need to implement other conditional behaviours instead of just fuck and eat. 
+# hibernation would be good. a temperature stat simply for creating triggers for 
+# the behaviour to be possible and end. maybe mutations around that to establish 
+# naturally it's season. 
 
 pygame.init()
 
@@ -47,7 +54,17 @@ ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 MAX_FOOD_COUNT = 100
 
-die_count = 0 # TODO intergrate into reset
+die_count = 0
+starve_count = 0
+age_count = 0 # TODO intergrate into reset
+
+def resetCounts():
+    global die_count
+    die_count = 0
+    global starve_count
+    starve_count = 0
+    global age_count
+    age_count = 0
 
 class Creature:
     def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
@@ -71,9 +88,13 @@ class Creature:
             self.reproduction_cooldown -= 1
         self.energy -= 0.5 + 0.1 * self.speed
         if self.energy <= ENERGY_THRESHOLD_FOR_DEATH:
+            global starve_count
+            starve_count += 1
             self.die()
         self.age += 1
         if self.age >= self.age_max:
+            global age_count
+            age_count += 1
             self.die()
 
     def adjust_speed_based_on_hunger(self):
@@ -201,6 +222,7 @@ while running:
         if event.type == MOUSEBUTTONDOWN and event.button == 1:
             if reset_button.collidepoint(event.pos):
                 ecosystem = Ecosystem()
+                resetCounts()
 
     ecosystem.manage()
 
@@ -209,7 +231,7 @@ while running:
         creature.draw(screen)
     for food in ecosystem.foods:
         food.draw(screen)
-    text = font.render("Creatures: " + str(len(ecosystem.creatures)) + "          Died: " + str(die_count), True, BLACK)
+    text = font.render("Creatures: " + str(len(ecosystem.creatures)) + "   Died: " + str(die_count) + "   Starvation: " + str(starve_count) + "   Old age: " + str(age_count), True, BLACK)
     screen.blit(text, (10, 10))
     pygame.draw.rect(screen, (200, 200, 200), reset_button)
     label = font.render("Reset", True, BLACK)
