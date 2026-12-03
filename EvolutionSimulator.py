@@ -56,7 +56,10 @@ MAX_FOOD_COUNT = 100
 
 die_count = 0
 starve_count = 0
-age_count = 0 # TODO intergrate into reset
+age_count = 0
+baby_count = 0
+adult_count = 0
+old_count = 0 # TODO intergrate into reset
 
 def resetCounts():
     global die_count
@@ -65,6 +68,12 @@ def resetCounts():
     starve_count = 0
     global age_count
     age_count = 0
+    global baby_count
+    baby_count = 0
+    global adult_count
+    adult_count = 0
+    global old_count
+    old_count = 0
 
 class Creature:
     def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
@@ -79,9 +88,11 @@ class Creature:
         self.reproduction_cooldown = 0
         self.age = 0
         self.age_max = random.randint(300, 1800)
+        self.age_state = 1
         self.angle = random.uniform(0, 2 * math.pi)
 
     def update(self):
+        global age_count
         self.hunger += 1
         self.adjust_speed_based_on_hunger() 
         if self.reproduction_cooldown > 0:
@@ -92,10 +103,15 @@ class Creature:
             starve_count += 1
             self.die()
         self.age += 1
-        if self.age >= self.age_max:
-            global age_count
-            age_count += 1
-            self.die()
+        if self.age <= self.age_max // 3:
+            self.age_state = 1
+        elif self.age >= self.age_max // 3 and self.age <= self.age_max // 3 * 2:
+            self.age_state = 2
+        else:
+            self.age_state = 3
+            if self.age >= self.age_max:
+                age_count += 1
+                self.die()
 
     def adjust_speed_based_on_hunger(self):
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
