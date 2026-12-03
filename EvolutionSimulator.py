@@ -47,33 +47,62 @@ screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Evo sim")
 clock = pygame.time.Clock()
 font = pygame.font.Font("freesansbold.ttf", 20)
-reset_button = pygame.Rect(10, 40, 80, 30)
+reset_button = pygame.Rect(10, 80, 80, 30)
 
 REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 MAX_FOOD_COUNT = 100
 
-die_count = 0
-starve_count = 0
-age_count = 0
 baby_count = 0
 adult_count = 0
 old_count = 0 # TODO intergrate into reset
 
 def resetCounts():
-    global die_count
-    die_count = 0
-    global starve_count
-    starve_count = 0
-    global age_count
-    age_count = 0
     global baby_count
     baby_count = 0
     global adult_count
     adult_count = 0
     global old_count
     old_count = 0
+
+class Trackers(object):
+    def __init__(self):
+        self.deaths = 0
+        self.starve = 0
+        self.old = 0
+        self.baby = 10
+        self.adult = 0
+        self.elderly = 0
+
+    def updateStarve(self):
+        self.deaths += 1
+        self.starve += 1
+
+    def updateOld(self):
+        self.deaths += 1
+        self.old += 1
+        self.elderly -= 1
+
+    def updateBaby(self):
+        self.baby += 1
+
+    def updateAdult(self):
+        self.baby -= 1
+        self.adult += 1
+
+    def updateElderly(self):
+        self.adult -= 1
+        self.elderly += 1
+
+    def removeBaby(self):
+        self.baby -= 1
+
+    def removeAdult(self):
+        self.adult -= 1
+
+    def removeElderly(self):
+        self.elderly -= 1
 
 class Creature:
     def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
@@ -92,25 +121,36 @@ class Creature:
         self.angle = random.uniform(0, 2 * math.pi)
 
     def update(self):
-        global age_count
         self.hunger += 1
         self.adjust_speed_based_on_hunger() 
         if self.reproduction_cooldown > 0:
             self.reproduction_cooldown -= 1
         self.energy -= 0.5 + 0.1 * self.speed
         if self.energy <= ENERGY_THRESHOLD_FOR_DEATH:
-            global starve_count
-            starve_count += 1
+            if self.age_state == 1:
+                self.ecosystem.trackers.removeBaby()
+            elif self.age_state == 2:
+                self.ecosystem.trackers.removeAdult()
+            else:
+                self.ecosystem.trackers.removeElderly()
+            self.ecosystem.trackers.updateStarve()
             self.die()
+        prev_age_state = self.age_state
         self.age += 1
         if self.age <= self.age_max // 3:
             self.age_state = 1
+            if prev_age_state != self.age_state:
+                self.ecosystem.trackers.updateBaby()
         elif self.age >= self.age_max // 3 and self.age <= self.age_max // 3 * 2:
             self.age_state = 2
+            if prev_age_state != self.age_state:
+                self.ecosystem.trackers.updateAdult()
         else:
             self.age_state = 3
+            if prev_age_state != self.age_state:
+                self.ecosystem.trackers.updateElderly()
             if self.age >= self.age_max:
-                age_count += 1
+                self.ecosystem.trackers.updateOld()
                 self.die()
 
     def adjust_speed_based_on_hunger(self):
@@ -182,10 +222,8 @@ class Creature:
         self.hunger = max(0, self.hunger - 50)
 
     def die(self):
-        global die_count
         if self in self.ecosystem.creatures:
             self.ecosystem.creatures.remove(self)
-        die_count += 1
 
     def draw(self, screen):
         color = BLUE if self.gender == "male" else PINK
@@ -205,6 +243,7 @@ class Food:
 
 class Ecosystem:
     def __init__(self):
+        self.trackers = Trackers()
         self.creatures = [Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT))) for _ in range(10)]
         self.foods = []
         for _ in range(50):
@@ -247,8 +286,10 @@ while running:
         creature.draw(screen)
     for food in ecosystem.foods:
         food.draw(screen)
-    text = font.render("Creatures: " + str(len(ecosystem.creatures)) + "   Died: " + str(die_count) + "   Starvation: " + str(starve_count) + "   Old age: " + str(age_count), True, BLACK)
-    screen.blit(text, (10, 10))
+    text_deaths = font.render( "Died: " + str(ecosystem.trackers.deaths) + "   Starvation: " + str(ecosystem.trackers.starve) + "   Old age: " + str(ecosystem.trackers.old), True, BLACK)
+    text_lives = font.render("Creatures: " + str(len(ecosystem.creatures)) + "   Babies: " + str(ecosystem.trackers.baby) + "   Adults: " + str(ecosystem.trackers.adult) + "   Elderly: " + str(ecosystem.trackers.elderly), True, BLACK)
+    screen.blit(text_lives, (10, 10))
+    screen.blit(text_deaths, (10, 30))
     pygame.draw.rect(screen, (200, 200, 200), reset_button)
     label = font.render("Reset", True, BLACK)
     screen.blit(label, (reset_button.x + 12, reset_button.y + 6))
