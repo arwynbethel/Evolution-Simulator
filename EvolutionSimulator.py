@@ -6,7 +6,6 @@ import math
 # TODO: THE BIG ONE. Implement mesa
 
 # TODO: Creature class:
-#       Make impossible for babies to reproduce
 #       Reduce elderly chance to reproduce + longer cooldown
 #       Increase energy for babies and decrease for elderly
 #       same for speed
@@ -25,8 +24,6 @@ import math
 #       more constant to variable conversions in functions to allow easy value 
 #       changes at top of file
 #       average stats tracking and display on screen
-#       more screen + tie plant spawning to screen size (ish depending on how 
-#       virtual resolution goes)
 #       add more granular data display eg death type + age combo
 
 # TODO: New classes:
@@ -54,7 +51,7 @@ import math
 #       mutateable temperature thresholds that reduces energy drain while plant 
 #       grow rate is reduced by tied to temperature thresholds. 
 
-# TODO: Increase performance
+# TODO: Increase performance, baby orgy toggle
 
 pygame.init()
 
@@ -82,16 +79,20 @@ REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 MAX_FOOD_COUNT = 100
-STARTING_NUMBER = 15
+STARTING_CREATURES = 15
+STARTING_FOOD = 100
 
 class Trackers(object):
     def __init__(self):
         self.deaths = 0
         self.starve = 0
         self.old = 0
-        self.baby = STARTING_NUMBER
+        self.baby = STARTING_CREATURES
         self.adult = 0
         self.elderly = 0
+        self.life = [0]
+        self.speed = [0]
+        self.deathDay = [0]
 
     def updateDeathTrackers(self, age_state, cause_of_death):
         self.deaths += 1
@@ -130,6 +131,18 @@ class Trackers(object):
                 self.elderly += 1
 
         return new_state
+
+    def addToList(self, creature):
+        self.life.append(creature.age_max)
+        self.speed.append(creature.base_speed)
+
+    def removeFromList(self, creature):
+        self.life.remove(creature.age_max)
+        self.speed.remove(creature.base_speed)
+
+    def addDeathDay(self, creature):
+        self.deathDay.append(creature.age)
+
 
 class Creature:
     def __init__(self, ecosystem, energy, position, gender=None, generation=0, age=0):
@@ -209,6 +222,7 @@ class Creature:
             new_creature.base_speed = new_speed
             self.ecosystem.creatures.append(new_creature)
             self.ecosystem.trackers.baby += 1
+            self.ecosystem.trackers.addToList(new_creature)
 
     def moveRandomly(self):
         self.angle += random.uniform(-0.3, 0.3)
@@ -238,6 +252,8 @@ class Creature:
     def die(self, age_state, cause_of_death):
         ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.creatures:
+            self.ecosystem.trackers.removeFromList(self)
+            self.ecosystem.trackers.addDeathDay(self)
             self.ecosystem.creatures.remove(self)
 
     def draw(self, screen):
@@ -259,9 +275,13 @@ class Food:
 class Ecosystem:
     def __init__(self):
         self.trackers = Trackers()
-        self.creatures = [Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT))) for _ in range(STARTING_NUMBER)]
+        self.creatures = []
+        for _ in range(STARTING_CREATURES):
+            c = Creature(self, 100, (random.randint(0, SCREEN_WIDTH), random.randint(0, SCREEN_HEIGHT)))
+            self.creatures.append(c)
+            self.trackers.addToList(c)
         self.foods = []
-        for _ in range(50):
+        for _ in range(STARTING_FOOD):
             self.add_food()
 
     def add_food(self):
@@ -307,6 +327,13 @@ while running:
     screen.fill((30, 30, 30))
     screen.blit(virtual_screen, (SIM_X, SIM_Y))
 
+    value_life = ecosystem.trackers.life[1:]
+    av_life = round(sum(value_life) / len(value_life)) if value_life else 0
+    value_speed = ecosystem.trackers.speed[1:]
+    av_speed = round(sum(value_speed) / len(value_speed)) if value_speed else 0
+    value_deathDay = ecosystem.trackers.deathDay[1:]
+    av_deathDay = round(sum(value_deathDay) / len(value_deathDay)) if value_deathDay else 0
+
     stats = [
         "Creatures: " + str(len(ecosystem.creatures)),
         "Babies: " + str(ecosystem.trackers.baby),
@@ -316,10 +343,17 @@ while running:
         "Died: " + str(ecosystem.trackers.deaths),
         "Starvation: " + str(ecosystem.trackers.starve),
         "Old age: " + str(ecosystem.trackers.old),
+        "",
+        "Av. max lifespan: ",
+        str(av_life),
+        "Av. lifespan: ",
+        str(av_deathDay),
+        "Av. base speed: ",
+        str(av_speed),
     ]
     y = 20
 
-    right_x = SIM_X + SCREEN_WIDTH + 20
+    right_x = SIM_X + SCREEN_WIDTH + 10
     for line in stats:
         text = font.render(line, True, WHITE)
         screen.blit(text, (right_x, y))
