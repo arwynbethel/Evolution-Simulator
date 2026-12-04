@@ -206,7 +206,7 @@ class Creature:
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
             return
 
-        self.reproduction_cooldown = REPRODUCTION_COOLDOWN #HOW TO USE CONSTANT AS VARIABLE USE THIS METHOD FOR INITIAL BABY COUNT AND POPULATION
+        self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
         other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN 
 
         offspring_count = random.randint(1, 3)
@@ -224,8 +224,12 @@ class Creature:
             self.ecosystem.creatures.append(new_creature)
             self.ecosystem.trackers.baby += 1
             self.ecosystem.trackers.addToList(new_creature)
-            # TODO take energy from parents for reproduction eg self.energy -= 
-            # new_energy /2 and apply to BOTH parents
+            if self.gender == "male":
+                self.energy -= (new_creature.energy / 3)
+                other_creature.energy -= ((new_creature.energy / 3) * 2)
+            else:
+                self.energy -= ((new_creature.enery / 3) * 2)
+                other_creature.energy -= (new_creature.energy / 3)
 
     def moveRandomly(self):
         self.angle += random.uniform(-0.3, 0.3)
