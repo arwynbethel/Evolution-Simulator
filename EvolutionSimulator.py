@@ -83,6 +83,7 @@ REPRODUCTION_COOLDOWN_MODIFIER = 5
 MAX_FOOD_COUNT = 100
 STARTING_CREATURES = 15
 STARTING_FOOD = 100
+FOOD_ENERGY = (5, 10)
 FPS = 30
 
 class Trackers(object):
@@ -307,7 +308,7 @@ class Ecosystem:
 
     def add_food(self):
         x, y = random.randint(0, SCREEN_WIDTH - 10), random.randint(0, SCREEN_HEIGHT - 10)
-        self.foods.append(Food(random.randint(3, 7), (x, y))) # TODO here is energy value for food, maybe make easier edited
+        self.foods.append(Food(random.randint(*FOOD_ENERGY), (x, y))) # TODO here is energy value for food, maybe make easier edited
 
     def spawn_food(self):
         max_food_count = MAX_FOOD_COUNT
