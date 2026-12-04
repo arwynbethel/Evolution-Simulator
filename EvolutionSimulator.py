@@ -83,6 +83,7 @@ REPRODUCTION_COOLDOWN_MODIFIER = 5
 MAX_FOOD_COUNT = 100
 STARTING_CREATURES = 15
 STARTING_FOOD = 100
+FPS = 30
 
 class Trackers(object):
     def __init__(self):
@@ -158,7 +159,7 @@ class Creature:
         self.speed = 1
         self.reproduction_cooldown = 0
         self.age = 0
-        self.age_max = random.randint(300, 1800)
+        self.age_max = random.randint(600, 1800) # TODO make into a constant
         self.age_state = 1
         self.prev_age_state = 1
         self.angle = random.uniform(0, 2 * math.pi)
@@ -310,7 +311,7 @@ class Ecosystem:
 
     def spawn_food(self):
         max_food_count = MAX_FOOD_COUNT
-        if len(self.foods) < max_food_count and random.random() < 0.1:
+        if len(self.foods) < max_food_count and random.random() < 0.2: # TODO make into constant
             self.add_food()
 
     def manage(self):
@@ -348,11 +349,11 @@ while running:
     screen.blit(virtual_screen, (SIM_X, SIM_Y))
 
     value_life = ecosystem.trackers.life[1:]
-    av_life = round(sum(value_life) / len(value_life)) if value_life else 0
+    av_life = round((sum(value_life) / len(value_life)) / FPS) if value_life else 0
     value_speed = ecosystem.trackers.speed[1:]
     av_speed = round(sum(value_speed) / len(value_speed)) if value_speed else 0
     value_deathDay = ecosystem.trackers.deathDay[1:]
-    av_deathDay = round(sum(value_deathDay) / len(value_deathDay)) if value_deathDay else 0
+    av_deathDay = round((sum(value_deathDay) / len(value_deathDay)) / FPS) if value_deathDay else 0
 
     stats = [
         "Creatures: " + str(len(ecosystem.creatures)),
@@ -365,9 +366,9 @@ while running:
         "Old age: " + str(ecosystem.trackers.old),
         "",
         "Av. max lifespan: ",
-        str(av_life),
+        str(av_life) + " seconds",
         "Av. lifespan: ",
-        str(av_deathDay),
+        str(av_deathDay) + " seconds",
         "Av. base speed: ",
         str(av_speed),
     ]
@@ -384,6 +385,6 @@ while running:
     screen.blit(label, (reset_button.x + 16, reset_button.y + 8))
 
     pygame.display.flip()
-    clock.tick(30)
+    clock.tick(FPS)
 
 pygame.quit()
