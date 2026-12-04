@@ -79,6 +79,7 @@ reset_button = pygame.Rect(20, 20, 75, 30)
 REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
+REPRODUCTION_COOLDOWN_MODIFIER = 5
 MAX_FOOD_COUNT = 100
 STARTING_CREATURES = 15
 STARTING_FOOD = 100
@@ -206,9 +207,13 @@ class Creature:
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
             return
 
-        self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
-        other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN 
-
+        if self.gender == "male":
+            self.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
+            other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN
+        else:
+            self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
+            other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
+         
         offspring_count = random.randint(1, 3)
         for _ in range(offspring_count):
             new_position = ((self.position[0] + other_creature.position[0]) // 2, (self.position[1] + other_creature.position[1]) // 2)
