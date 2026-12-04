@@ -208,11 +208,19 @@ class Creature:
             return
 
         if self.gender == "male":
-            self.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
-            other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN
+            if self.age_state == 3:
+                self.reproduction_cooldown = (REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER) * 3
+                other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN * 3
+            else:
+                self.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
+                other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN
         else:
-            self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
-            other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
+            if self.age_state == 3:
+                self.reproduction_cooldown = REPRODUCTION_COOLDOWN * 3
+                other_creature.reproduction_cooldown = (REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER) * 3
+            else:
+                self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
+                other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
          
         offspring_count = random.randint(1, 3)
         for _ in range(offspring_count):
@@ -233,7 +241,7 @@ class Creature:
                 self.energy -= (new_creature.energy / 3)
                 other_creature.energy -= ((new_creature.energy / 3) * 2)
             else:
-                self.energy -= ((new_creature.enery / 3) * 2)
+                self.energy -= ((new_creature.energy / 3) * 2)
                 other_creature.energy -= (new_creature.energy / 3)
 
     def moveRandomly(self):
