@@ -65,6 +65,7 @@ virtual_screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
 # TODO colour variation with breeding
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
+GREY = (200, 200, 200)
 BLUE = (0, 0, 255) # for male creatures
 PINK = (255, 105, 180) # for female creatures
 GREEN = (0, 255, 0) # for food
@@ -166,7 +167,7 @@ class Creature:
         self.adjust_speed_based_on_hunger() 
         if self.reproduction_cooldown > 0:
             self.reproduction_cooldown -= 1
-        self.energy -= 0.5 + 0.1 * self.speed
+        self.energy -= 0.5 + 0.1 * self.speed # TODO the 0.1 can be lowered to reduce energy expendeture when sprinting. Could make that mutateable
         if self.energy <= ENERGY_THRESHOLD_FOR_DEATH:
             self.die(self.age_state, "hunger")
             return
@@ -213,16 +214,18 @@ class Creature:
             new_position = ((self.position[0] + other_creature.position[0]) // 2, (self.position[1] + other_creature.position[1]) // 2)
             new_energy = max(10, int((self.energy + other_creature.energy) / 4 * random.uniform(0.9, 1.1)))
 
-            base_speed = (self.base_speed + other_creature.base_speed) / 2
+            parent_average = (self.base_speed + other_creature.base_speed) / 2
             mutation_chance = 0.5
             speed_mutation_factor = random.uniform(0.8, 1.2)
-            new_speed = base_speed * speed_mutation_factor if random.random() < mutation_chance else base_speed
+            new_speed = parent_average * speed_mutation_factor if random.random() < mutation_chance else parent_average
 
             new_creature = Creature(self.ecosystem, new_energy, new_position, generation=self.generation + 1)
             new_creature.base_speed = new_speed
             self.ecosystem.creatures.append(new_creature)
             self.ecosystem.trackers.baby += 1
             self.ecosystem.trackers.addToList(new_creature)
+            # TODO take energy from parents for reproduction eg self.energy -= 
+            # new_energy /2 and apply to BOTH parents
 
     def moveRandomly(self):
         self.angle += random.uniform(-0.3, 0.3)
@@ -246,8 +249,8 @@ class Creature:
         return ((self.position[0] - position[0]) ** 2 + (self.position[1] - position[1]) ** 2) ** 0.5
 
     def eat_food(self, food):
-        self.energy += food.energyContent
-        self.hunger = max(0, self.hunger - 50)
+        self.energy += food.energyContent # TODO either implement energy max or tie to size and lower speed
+        self.hunger = max(0, self.hunger - 50) # TODO more food sources, vary how much hunger
 
     def die(self, age_state, cause_of_death):
         ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
@@ -286,7 +289,7 @@ class Ecosystem:
 
     def add_food(self):
         x, y = random.randint(0, SCREEN_WIDTH - 10), random.randint(0, SCREEN_HEIGHT - 10)
-        self.foods.append(Food(random.randint(3, 7), (x, y)))
+        self.foods.append(Food(random.randint(3, 7), (x, y))) # TODO here is energy value for food, maybe make easier edited
 
     def spawn_food(self):
         max_food_count = MAX_FOOD_COUNT
@@ -359,7 +362,7 @@ while running:
         screen.blit(text, (right_x, y))
         y += font.get_linesize()
 
-    pygame.draw.rect(screen, (200, 200, 200), reset_button)
+    pygame.draw.rect(screen, (GREY), reset_button)
     label = font.render("Reset", True, BLACK)
     screen.blit(label, (reset_button.x + 16, reset_button.y + 8))
 
