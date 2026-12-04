@@ -81,7 +81,7 @@ ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 REPRODUCTION_COOLDOWN_MODIFIER = 5
 MAX_FOOD_COUNT = 100
-STARTING_CREATURES = 15
+STARTING_CREATURES = 20
 STARTING_FOOD = 100
 FOOD_ENERGY = (5, 10)
 FPS = 30
@@ -97,6 +97,7 @@ class Trackers(object):
         self.life = [0]
         self.speed = [0]
         self.deathDay = [0]
+        self.generation = 0
 
     def updateDeathTrackers(self, age_state, cause_of_death):
         self.deaths += 1
@@ -146,6 +147,12 @@ class Trackers(object):
 
     def addDeathDay(self, creature):
         self.deathDay.append(creature.age)
+
+    def updateGeneration(self, creature):
+        old_gen = self.generation
+        new_gen = creature.generation
+        if new_gen > old_gen:
+            self.generation = new_gen
 
 
 class Creature:
@@ -203,6 +210,9 @@ class Creature:
             self.ecosystem.foods.remove(food_target)
 
     def reproduce(self, other_creature):
+        if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
+            return
+        
         if self.age_state == 1:
             return
 
@@ -227,9 +237,6 @@ class Creature:
             else:
                 self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
                 other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
-
-        if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
-            return
          
         offspring_count = random.randint(1, 3)
         for _ in range(offspring_count):
@@ -246,6 +253,7 @@ class Creature:
             self.ecosystem.creatures.append(new_creature)
             self.ecosystem.trackers.baby += 1
             self.ecosystem.trackers.addToList(new_creature)
+            self.ecosystem.trackers.updateGeneration(new_creature)
             if self.gender == "male":
                 self.energy -= (new_creature.energy / 3)
                 other_creature.energy -= ((new_creature.energy / 3) * 2)
@@ -362,12 +370,14 @@ while running:
     av_speed = round(sum(value_speed) / len(value_speed)) if value_speed else 0
     value_deathDay = ecosystem.trackers.deathDay[1:]
     av_deathDay = round((sum(value_deathDay) / len(value_deathDay)) / FPS) if value_deathDay else 0
+    gen = ecosystem.trackers.generation + 1
 
     stats = [
         "Creatures: " + str(len(ecosystem.creatures)),
         "Babies: " + str(ecosystem.trackers.baby),
         "Adults: " + str(ecosystem.trackers.adult),
         "Elderly: " + str(ecosystem.trackers.elderly),
+        "Generations: " + str(gen),
         "",
         "Died: " + str(ecosystem.trackers.deaths),
         "Starvation: " + str(ecosystem.trackers.starve),
