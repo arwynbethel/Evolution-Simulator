@@ -205,9 +205,13 @@ class Creature:
     def reproduce(self, other_creature):
         if self.age_state == 1:
             return
-        
-        if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
-            return
+
+        if self.age_state == 3 and other_creature.age_state == 3:
+            if random.random() < 0.75:
+                return
+        elif self.age_state == 3 or other_creature.age_state == 3:
+            if random.random() < 0.5:
+                return
 
         if self.gender == "male":
             if self.age_state == 3:
@@ -223,6 +227,9 @@ class Creature:
             else:
                 self.reproduction_cooldown = REPRODUCTION_COOLDOWN 
                 other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
+
+        if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
+            return
          
         offspring_count = random.randint(1, 3)
         for _ in range(offspring_count):
