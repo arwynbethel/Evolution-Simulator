@@ -80,6 +80,7 @@ reset_button = pygame.Rect(20, 20, 75, 30)
 
 REPRODUCTION_DISTANCE_THRESHOLD = 10
 ENERGY_THRESHOLD_FOR_DEATH = -300 # TODO reproduction mutatio
+HUNGER_SEEK_THRESHOLD = 30
 REPRODUCTION_COOLDOWN = 280 # TODO reproduction mutation + life stages
 REPRODUCTION_COOLDOWN_MODIFIER = 5
 MAX_FOOD_COUNT = 100
@@ -195,11 +196,11 @@ class Creature:
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
 
     def seekFood(self, foods):
-        if not foods:
+        if self.hunger < HUNGER_SEEK_THRESHOLD or not foods:
             self.moveRandomly()
             return
 
-        if self.hunger >= 50 and self.reproduction_cooldown <= 0:
+        if self.age_state > 1 and self.hunger >= 50 and self.reproduction_cooldown <= 0:
             potential_partners = [c for c in self.ecosystem.creatures if c.gender != self.gender and c.reproduction_cooldown <= 0]
             if potential_partners:
                 partner = min(potential_partners, key=lambda c: self.distance_to(c.position))
@@ -215,9 +216,6 @@ class Creature:
 
     def reproduce(self, other_creature):
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
-            return
-        
-        if self.age_state == 1:
             return
 
         if self.age_state == 3 and other_creature.age_state == 3:
@@ -337,11 +335,11 @@ class Predator:
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
 
     def seekFood(self, foods): # TODO make creatures edible
-        if not foods:
+        if self.hunger < HUNGER_SEEK_THRESHOLD or not foods:
             self.moveRandomly()
             return
 
-        if self.hunger >= 50 and self.reproduction_cooldown <= 0: # TODO put energy threshold on reproducing
+        if self.age_state > 1 and self.hunger >= 50 and self.reproduction_cooldown <= 0: # TODO put energy threshold on reproducing
             potential_partners = [c for c in self.ecosystem.predators if c.gender != self.gender and c.reproduction_cooldown <= 0]
             if potential_partners:
                 partner = min(potential_partners, key=lambda c: self.distance_to(c.position))
@@ -357,9 +355,6 @@ class Predator:
 
     def reproduce(self, other_creature):
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
-            return
-
-        if self.age_state == 1:
             return
 
         if self.age_state == 3 and other_creature.age_state == 3:
