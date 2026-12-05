@@ -201,12 +201,16 @@ class Creature:
             return
 
         if self.age_state > 1 and self.hunger >= 50 and self.reproduction_cooldown <= 0:
-            potential_partners = [c for c in self.ecosystem.creatures if c.gender != self.gender and c.reproduction_cooldown <= 0]
+            potential_partners = [c for c in self.ecosystem.creatures 
+                                  if c.gender != self.gender 
+                                  and c.reproduction_cooldown <= 0
+                                  and c.age_state > 1]
             if potential_partners:
                 partner = min(potential_partners, key=lambda c: self.distance_to(c.position))
                 if self.distance_to(partner.position) <= REPRODUCTION_DISTANCE_THRESHOLD:
                     self.reproduce(partner)
                     return
+                self.moveTowards(partner.position); return
 
         food_target = min(foods, key=lambda x: self.distance_to(x.center))
         self.moveTowards(food_target.center)
@@ -289,7 +293,7 @@ class Creature:
         self.hunger = max(0, self.hunger - 50) # TODO more food sources, vary how much hunger
 
     def die(self, age_state, cause_of_death):
-        ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
+        self.ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.creatures:
             self.ecosystem.trackers.removeFromList(self)
             self.ecosystem.trackers.addDeathDay(self)
@@ -340,12 +344,16 @@ class Predator:
             return
 
         if self.age_state > 1 and self.hunger >= 50 and self.reproduction_cooldown <= 0: # TODO put energy threshold on reproducing
-            potential_partners = [c for c in self.ecosystem.predators if c.gender != self.gender and c.reproduction_cooldown <= 0]
+            potential_partners = [c for c in self.ecosystem.predators 
+                                  if c.gender != self.gender 
+                                  and c.reproduction_cooldown <= 0
+                                  and c.age_state > 1]
             if potential_partners:
                 partner = min(potential_partners, key=lambda c: self.distance_to(c.position))
                 if self.distance_to(partner.position) <= REPRODUCTION_DISTANCE_THRESHOLD:
                     self.reproduce(partner)
                     return
+                self.moveTowards(partner.position); return
 
         food_target = min(foods, key=lambda x: self.distance_to(x.center))
         self.moveTowards(food_target.center)
@@ -369,7 +377,7 @@ class Predator:
                 self.reproduction_cooldown = (REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER) * 3 
                 other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN * 3
             else:
-                self.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN
+                self.reproduction_cooldown = REPRODUCTION_COOLDOWN / REPRODUCTION_COOLDOWN_MODIFIER
                 other_creature.reproduction_cooldown = REPRODUCTION_COOLDOWN
         else:
             if self.age_state == 3:
@@ -421,14 +429,14 @@ class Predator:
                          max(0, min(SCREEN_HEIGHT, self.position[1] + step_y)))
 
     def distance_to(self, position):
-        return ((self.position[0] - position[0]) ** 2 + (self.position[1] - position[1]) ** 2) * 0.5
+        return ((self.position[0] - position[0]) ** 2 + (self.position[1] - position[1]) ** 2) ** 0.5
 
     def eat_food(self, food):
         self.energy += food.energyContent
         self.hunger = max(0, self.hunger - 50)
 
     def die(self, age_state, cause_of_death):
-        ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
+        self.ecosystem.trackers.updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.predators:
             self.ecosystem.trackers.removeFromList(self)
             self.ecosystem.trackers.addDeathDay(self)
