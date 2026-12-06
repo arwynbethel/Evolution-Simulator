@@ -122,6 +122,17 @@ class Creature:
         self.position = (max(0, min(SCREEN_WIDTH, new_x)),
                          max(0, min(SCREEN_HEIGHT, new_y)))
 
+    def runAway(self):
+        self.angle += random.uniform(-0.3, 0.3)
+        new_x = self.position[0] + math.cos(self.angle) * self.speed
+        new_y = self.position[1] + math.sin(self.angle) * self.speed
+        if new_x < 0 or new_x > SCREEN_WIDTH:
+            self.angle = math.pi - self.angle
+        if new_y < 0 or new_y > SCREEN_HEIGHT:
+            self.angle = -self.angle
+        self.position = (max(0, min(SCREEN_WIDTH, new_x)),
+                         max(0, min(SCREEN_HEIGHT, new_y)))
+
     def moveTowards(self, target_position):
         dx, dy = target_position[0] - self.position[0], target_position[1] - self.position[1]
         distance = max(1, self.distance_to(target_position))

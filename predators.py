@@ -40,7 +40,7 @@ class Predator:
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
 
     def seekFood(self, creatures): # TODO make creatures edible
-        if self.hunger < HUNGER_SEEK_THRESHOLD or not creatures:
+        if self.hunger < HUNT_SEEK_THRESHOLD or not creatures:
             self.moveRandomly()
             return
 
@@ -56,10 +56,14 @@ class Predator:
                     return
                 self.moveTowards(partner.position); return
 
-        target = min(creatures, key=lambda c: self.distance_to(c.position))
-        self.moveTowards(target.position)
-        if self.distance_to(target.position) <= CATCH_DISTANCE:
-            self.eat_prey(target)
+        if self.hunger > HUNT_SEEK_THRESHOLD or self.energy < 0:
+        #if self.energy < 0:
+            target = min(creatures, key=lambda c: self.distance_to(c.position))
+            self.moveTowards(target.position)
+            # make creature run away here
+            target.runAway()
+            if self.distance_to(target.position) <= CATCH_DISTANCE:
+                self.eat_prey(target)
 
     def reproduce(self, other_creature):
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
@@ -133,7 +137,7 @@ class Predator:
 
     def eat_prey(self, prey):
         self.energy += max(0, prey.energy)# PREY_ENERGY (alternative to calculation)
-        self.hunger = max(0, self.hunger - 50)
+        self.hunger = max(0, self.hunger - 100)
         prey.die(prey.age_state, "eaten")
 
     def die(self, age_state, cause_of_death):
