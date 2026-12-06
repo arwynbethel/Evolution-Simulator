@@ -68,6 +68,9 @@ pygame.display.set_caption("Evo sim")
 clock = pygame.time.Clock()
 font = pygame.font.Font("freesansbold.ttf", 15)
 reset_button = pygame.Rect(20, 20, 75, 30)
+slow_button = pygame.Rect(20, 50, 30, 30)
+normal_button = pygame.Rect(50, 50, 30, 30)
+fast_button = pygame.Rect(80, 50, 30, 30)
 
 
 
@@ -83,6 +86,12 @@ while running:
         if event.type == MOUSEBUTTONDOWN and event.button == 1:
             if reset_button.collidepoint(event.pos):
                 ecosystem = Ecosystem()
+            if slow_button.collidepoint(event.pos):
+                FPS = 15
+            if normal_button.collidepoint(event.pos):
+                FPS = 30
+            if fast_button.collidepoint(event.pos):
+                FPS = 60
 
     ecosystem.manage()
 
@@ -162,8 +171,18 @@ while running:
         y += font.get_linesize()
 
     pygame.draw.rect(screen, (GREY), reset_button)
-    label = font.render("Reset", True, BLACK)
-    screen.blit(label, (reset_button.x + 16, reset_button.y + 8))
+    reset_label = font.render("Reset", True, BLACK)
+    screen.blit(reset_label, (reset_button.x + 16, reset_button.y + 8))
+
+    pygame.draw.rect(screen, (GREY), slow_button)
+    slow_label = font.render("Slow", True, BLACK)
+    screen.blit(slow_label, (slow_button.x + 5, slow_button.y + 5))
+    pygame.draw.rect(screen, (GREY), normal_button)
+    normal_label = font.render("Normal", True, BLACK)
+    screen.blit(normal_label, (normal_button.x + 5, normal_button.y + 5))
+    pygame.draw.rect(screen, (GREY), fast_button)
+    fast_label = font.render("Fast", True, BLACK)
+    screen.blit(fast_label, (fast_button.x + 5, fast_button.y + 5))
 
     pygame.display.flip()
     clock.tick(FPS)
