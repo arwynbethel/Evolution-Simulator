@@ -39,8 +39,8 @@ class Predator:
     def adjust_speed_based_on_hunger(self):
         self.speed = self.base_speed * min(5, 1 + self.hunger / 100)
 
-    def seekFood(self, foods): # TODO make creatures edible
-        if self.hunger < HUNGER_SEEK_THRESHOLD or not foods:
+    def seekFood(self, creatures): # TODO make creatures edible
+        if self.hunger < HUNGER_SEEK_THRESHOLD or not creatures:
             self.moveRandomly()
             return
 
@@ -56,11 +56,10 @@ class Predator:
                     return
                 self.moveTowards(partner.position); return
 
-        food_target = min(foods, key=lambda x: self.distance_to(x.center))
-        self.moveTowards(food_target.center)
-        if food_target.isOverlapping(self.position):
-            self.eat_food(food_target)
-            self.ecosystem.foods.remove(food_target)
+        target = min(creatures, key=lambda c: self.distance_to(c.position))
+        self.moveTowards(target.position)
+        if self.distance_to(target.position) <= CATCH_DISTANCE:
+            self.eat_prey(target)
 
     def reproduce(self, other_creature):
         if self.gender == other_creature.gender or self.reproduction_cooldown > 0 or other_creature.reproduction_cooldown > 0:
@@ -132,13 +131,14 @@ class Predator:
     def distance_to(self, position):
         return ((self.position[0] - position[0]) ** 2 + (self.position[1] - position[1]) ** 2) ** 0.5
 
-    def eat_food(self, food):
-        self.energy += food.energyContent
+    def eat_prey(self, prey):
+        self.energy += max(0, prey.energy)# PREY_ENERGY (alternative to calculation)
         self.hunger = max(0, self.hunger - 50)
+        prey.die(prey.age_state, "eaten")
 
     def die(self, age_state, cause_of_death):
-        self.ecosystem.trackers[self.species].updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.predators:
+            self.ecosystem.trackers[self.species].updateDeathTrackers(age_state, cause_of_death)
             self.ecosystem.trackers[self.species].removeFromList(self)
             self.ecosystem.trackers[self.species].addDeathDay(self)
             self.ecosystem.predators.remove(self)

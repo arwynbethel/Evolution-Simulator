@@ -125,6 +125,7 @@ while running:
         "Died: " + str(ecosystem.trackers["c"].deaths),
         "Starvation: " + str(ecosystem.trackers["c"].starve),
         "Old age: " + str(ecosystem.trackers["c"].old),
+        "Eaten: " + str(ecosystem.trackers["c"].eaten),
         "",
         "Av. max lifespan: ",
         str(av_life_c) + " seconds",

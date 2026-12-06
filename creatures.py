@@ -137,8 +137,8 @@ class Creature:
         self.hunger = max(0, self.hunger - 50) # TODO more food sources, vary how much hunger
 
     def die(self, age_state, cause_of_death):
-        self.ecosystem.trackers[self.species].updateDeathTrackers(age_state, cause_of_death)
         if self in self.ecosystem.creatures:
+            self.ecosystem.trackers[self.species].updateDeathTrackers(age_state, cause_of_death)
             self.ecosystem.trackers[self.species].removeFromList(self)
             self.ecosystem.trackers[self.species].addDeathDay(self)
             self.ecosystem.creatures.remove(self)

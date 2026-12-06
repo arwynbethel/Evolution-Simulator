@@ -43,5 +43,5 @@ class Ecosystem:
                 continue
             predator.update()
             if predator in self.predators:
-                predator.seekFood(self.foods)
+                predator.seekFood(self.creatures)
         self.spawn_food()

@@ -3,6 +3,7 @@ class Trackers(object):
         self.deaths = 0
         self.starve = 0
         self.old = 0
+        self.eaten = 0
         self.baby = starting_babies
         self.adult = 0
         self.elderly = 0
@@ -23,6 +24,8 @@ class Trackers(object):
             self.starve += 1
         elif cause_of_death == "old":
             self.old += 1
+        elif cause_of_death == "eaten":
+            self.eaten += 1
 
     def updateAge(self, age, age_max, age_state):
         if age < age_max // 4:
